@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bjorkanisme</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ngl-gradient: linear-gradient(45deg, #ff0055, #ff5500);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --dark-text: #1a1a1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: #000;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND ANIMATION --- */
+        .bg-mesh {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #ff4d4d, #ff0055, #9900ff);
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.8;
+            animation: pulseBg 10s infinite alternate;
+        }
+
+        @keyframes pulseBg {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            min-height: 100vh;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(20px);
+            padding: 30px 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- PROFILE --- */
+        .profile-pic {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            padding: 3px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .profile-pic img {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+        }
+
+        .username { font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+
+        /* --- INPUT CARD (NGL STYLE) --- */
+        .message-card {
+            background: white;
+            width: 100%;
+            border-radius: 24px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .message-card:hover { transform: translateY(-2px); }
+
+        .input-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .avatar-small {
+            width: 40px; height: 40px; border-radius: 50%; background: #eee;
+            overflow: hidden;
+        }
+        .avatar-small img { width: 100%; height: 100%; object-fit: cover; }
+
+        .input-label {
+            color: var(--dark-text);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            resize: none;
+            background: transparent;
+            min-height: 80px;
+        }
+
+        textarea::placeholder { color: #ccc; }
+
+        /* --- DICE BUTTON --- */
+        .dice-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .dice-btn:active { transform: rotate(180deg) scale(0.9); }
+
+        /* --- SEND BUTTON --- */
+        .btn-send {
+            background: black;
+            color: white;
+            width: 100%;
+            padding: 18px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 800;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+        .btn-send:active { transform: scale(0.95); }
+
+        /* --- INBOX & TOGGLE --- */
+        .toggle-mode {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .inbox-container {
+            display: none; /* Hidden by default */
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .inbox-title { font-weight: 800; font-size: 1.5rem; margin-bottom: 15px; text-align: left; width: 100%; }
+
+        .msg-item {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .msg-text { font-size: 0.9rem; font-weight: 600; width: 70%; }
+        
+        .btn-reply {
+            background: white;
+            color: #ff0055;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* --- REPLY MODAL (STORY STYLE) --- */
+        .reply-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .story-preview {
+            width: 300px;
+            height: 500px;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255,0,85,0.5);
+        }
+
+        .sticker-wrapper {
+            background: white;
+            width: 80%;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .sticker-label { font-size: 0.8rem; color: #ff0055; font-weight: 800; margin-bottom: 10px; }
+        .sticker-question { font-weight: 700; color: #333; font-size: 1.1rem; }
+
+        .close-modal {
+            margin-top: 20px;
+            color: white;
+            background: #333;
+            padding: 10px 30px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-mesh"></div>
+
+    <div class="app-container" id="app">
+        <div class="profile-pic">
+            <img src="https://img.sanishtech.com/u/4d9d41e5680865e88d259b95a1a71c4b.jpeg" alt="User">
+        </div>
+        <div class="username">@Bjorkanisme</div>
+
+        <div id="public-view" style="width: 100%;">
+            <div class="message-card">
+                <div class="input-header">
+                    <div class="avatar-small">
+                        <img src="https://img.sanishtech.com/u/4d9d41e5680865e88d259b95a1a71c4b.jpeg" alt="User">
+                    </div>
+                    <div class="input-label">Kirimi saya pesan!</div>
+                </div>
+                <textarea id="msgInput" placeholder="Ketik sesuatu di sini..."></textarea>
+                <div class="dice-btn" onclick="shuffleDice()">🎲</div>
+            </div>
+            <button class="btn-send" onclick="sendMessage()">Kirim Pesan! 🚀</button>
+        </div>
+
+        <div id="inbox-view" class="inbox-container">
+            <div class="inbox-title">Inbox 📥</div>
+            <div id="messages-list">
+                </div>
+        </div>
+
+        <div class="toggle-mode" onclick="toggleView()">
+            <span id="toggle-text">Masuk sebagai Pemilik (Lihat Inbox)</span>
+        </div>
+    </div>
+
+    <div class="reply-modal" id="replyModal">
+        <h3 style="color:white; margin-bottom: 20px;">Mode Balas (Story Preview)</h3>
+        <div class="story-preview">
+            <div class="sticker-wrapper">
+                <div class="sticker-label">MENGIRIM PESAN RAHASIA</div>
+                <div class="sticker-question" id="modal-question-text">...</div>
+            </div>
+            <div style="position: absolute; bottom: 80px; width: 80%; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 50px; color: white; text-align: center; font-size: 0.9rem;">
+                Ketik balasan Anda...
+            </div>
+        </div>
+        <button class="close-modal" onclick="closeReply()">Tutup / Selesai</button>
+    </div>
+
+    <script>
+        // --- LOGIC APLIKASI ---
+        
+        const diceQuestions = [
+            "Jujur, siapa crush kamu?",
+            "Apa hal paling memalukan tahun ini?",
+            "Kapan terakhir kali nangis?",
+            "Apa pendapatmu tentang aku?",
+            "Lagu apa yang lagi sering diputar?"
+        ];
+
+        let isAdmin = false;
+
+        // 1. Fungsi Acak Pertanyaan (Dice)
+        function shuffleDice() {
+            const input = document.getElementById('msgInput');
+            const randomQ = diceQuestions[Math.floor(Math.random() * diceQuestions.length)];
+            input.value = randomQ;
+            // Efek getar kecil
+            input.style.transform = "translateX(5px)";
+            setTimeout(() => input.style.transform = "translateX(0)", 100);
+        }
+
+        // 2. Kirim Pesan (Simulasi Backend)
+        function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const msg = input.value.trim();
+
+            if(!msg) {
+                alert("Ketik pesan dulu dong! 😠");
+                return;
+            }
+
+            // Simpan ke LocalStorage
+            let messages = JSON.parse(localStorage.getItem('ngl_messages') || "[]");
+            messages.push({
+                id: Date.now(),
+                text: msg,
+                date: new Date().toLocaleDateString()
+            });
+            localStorage.setItem('ngl_messages', JSON.stringify(messages));
+
+            // Reset & Feedback
+            input.value = "";
+            const btn = document.querySelector('.btn-send');
+            const originalText = btn.innerText;
+            btn.innerText = "Terkirim! 🔥";
+            btn.style.background = "#00b894";
+            
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "black";
+            }, 2000);
+        }
+
+        // 3. Toggle View (Public vs Inbox)
+        function toggleView() {
+            const publicView = document.getElementById('public-view');
+            const inboxView = document.getElementById('inbox-view');
+            const toggleText = document.getElementById('toggle-text');
+
+            isAdmin = !isAdmin;
+
+            if(isAdmin) {
+                publicView.style.display = 'none';
+                inboxView.style.display = 'block';
+                toggleText.innerText = "Kembali ke Mode Publik";
+                loadMessages();
+            } else {
+                publicView.style.display = 'block';
+                inboxView.style.display = 'none';
+                toggleText.innerText = "Masuk sebagai Pemilik (Lihat Inbox)";
+            }
+        }
+
+        // 4. Load Pesan di Inbox
+        function loadMessages() {
+            const list = document.getElementById('messages-list');
+            const messages = JSON.parse(localStorage.getItem('ngl_messages') || "[]");
+            
+            list.innerHTML = "";
+
+            if(messages.length === 0) {
+                list.innerHTML = "<p style='text-align:center; opacity:0.5;'>Belum ada pesan masuk 😔</p>";
+                return;
+            }
+
+            // Urutkan dari yang terbaru (reverse)
+            messages.slice().reverse().forEach(msg => {
+                const item = document.createElement('div');
+                item.className = 'msg-item';
+                item.innerHTML = `
+                    <div class="msg-text">"${msg.text}"</div>
+                    <button class="btn-reply" onclick="openReply('${msg.text.replace(/'/g, "\\'")}')">Balas 💬</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // 5. Fitur "Menu Notifikasi Membalas" (Reply Modal)
+        function openReply(text) {
+            const modal = document.getElementById('replyModal');
+            const qText = document.getElementById('modal-question-text');
+            
+            qText.innerText = text;
+            modal.style.display = "flex";
+        }
+
+        function closeReply() {
+            document.getElementById('replyModal').style.display = "none";
+        }
+
+    </script>
+</body>
+</html>
